@@ -13,7 +13,7 @@
     "@astrojs/mdx": "^7.0.2",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
-    "@astrojs/ts-plugin": "^1.10.10",
+    "@astrojs/ts-plugin": "^1.11.0",
     "@michemayer/astro-components": "^0.0.15",
     "@michemayer/vanilla-extract-styles": "^1.0.20",
     "@vanilla-extract/css": "^1.21.1",
