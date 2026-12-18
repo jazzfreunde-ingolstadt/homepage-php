@@ -1,0 +1,20 @@
+{
+  "folders": [
+    { "name": "api", "path": "api" },
+    { "name": "webapp", "path": "webapp" },
+    { "name": "shared", "path": "shared" }
+  ],
+  "settings": {
+    "explorer.autoRevealExclude": {
+      "**/node_modules": true,
+      "**/vendor": true
+    },
+    "php-cs-fixer.executablePath": "${workspaceFolder}/api/bin/php-cs-fixer",
+    "php-cs-fixer.autoFixByBracket": true,
+    "php-cs-fixer.autoFixBySemicolon": true,
+    "php-cs-fixer.exclude": ["**/var", "**/vendor", "**/node_modules"]
+  },
+  "extensions": {
+    "recommendations": ["eamodio.gitlens"]
+  }
+}

@@ -14,6 +14,6 @@ Update these three files:
 
 - `.github/actions/install-composer-dependencies/action.yaml`: set `php-version`.
 - `.deploy-now/homepage-php/config.yaml`: update all `php<version>-cli` commands.
-- `api/.docker/docker-compose.yml`: set both `php_version` build arguments.
+- `.devcontainer/Dockerfile`: update the PHP base image version.
 
 Use the same major/minor version everywhere. Leave everything else unchanged.

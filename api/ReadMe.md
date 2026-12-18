@@ -11,16 +11,25 @@
 
 The VS Code task `composer install` is available to install the Composer dependencies.
 
-### Set Up the Database
+In the `api` dev-container terminal, install the PHP and npm dependencies and build the app and mail assets:
 
-The database must be populated initially. This process consists of a base script followed by the database migrations.
+```bash
+composer install
+npm ci
+npm run app:build:dev
+npm run mail:build:dev
+```
+
+### Set Up the Database (Optional)
+
+Only a live environment needs the shared database, whose data is shared across worktrees. Start and connect the [optional shared services](#optional-shared-services) first. If a new database needs initial data, the process consists of a base script followed by database migrations.
 
 1. Import the base script:
   Run the latest SQL export `.docker/database/export_*.sql`.
   You can use the [phpMyAdmin](http://localhost:81) web interface, which is available as a local container.
 
 2. Run the migrations:
-  The VS Code task `Run Unit Tests` is available to run the database migrations.
+  The VS Code task `Migrate database` is available to run the database migrations.
 
 [siehe: Symfony - DoctrineMigrationsBundle](https://symfony.com/bundles/DoctrineMigrationsBundle/current/index.html)
 
@@ -28,7 +37,7 @@ The database must be populated initially. This process consists of a base script
 
 To ensure the integrity of the backend, all important backend functionality is covered by unit tests \([see: PHPUnit](https://phpunit.de/index.html)\).
 
-The VS Code task `Run Unit Tests` is available to run the PHPUnit unit tests.
+The VS Code task `Run Unit Tests` or `bin/phpunit` runs the PHPUnit tests using an in-memory database. Rendering tests need the generated app and mail entrypoints; build them after installing dependencies.
 
 ### Build Frontend
 
@@ -71,9 +80,43 @@ Doctrine Migrations [(Documentation)](https://symfony.com/doc/current/bundles/Do
 
 ### Local Development Server
 
-The website is available locally at [http://localhost/](http://localhost/).
+Start Apache using `start-apache` in the dev container and stop it with `stop-apache`. Use VS Code's **Ports** view for the forwarded HTTP port 80 or HTTPS port 443; each window can use a different local port. The HTTPS certificate is self-signed and requires browser approval.
 If the frontend has not yet been compiled, compile it before opening the site. This also applies to the email templates.
 Use the `npm run app:server` script to develop the interface.
+
+CLI PHP uses the development ini and Xdebug coverage mode. Apache uses the same PHP settings with Xdebug debug mode and connects to VS Code at `127.0.0.1:9003` inside the container. Start the API's **Listen for Xdebug** configuration and trigger Xdebug in the browser to debug a request.
+
+### Optional Shared Services
+
+The live database and mail server are optional and shared across worktrees. From a WSL terminal in the `api` directory, start them without deleting volumes:
+
+```bash
+docker compose -f .docker/docker-compose.yml up -d
+docker network ls --filter label=com.docker.compose.project=jazzfreunde-dev-environment
+docker ps --format 'table {{.ID}}\t{{.Names}}\t{{.Image}}'
+```
+
+Identify the Compose network (normally `jazzfreunde-dev-environment_default`) and the intended dev container ID from `docker ps`, then attach it manually:
+
+```bash
+docker network connect jazzfreunde-dev-environment_default <container-id>
+```
+
+Inside the dev container, `getent hosts jazzfreunde-mysql-database jazzfreunde-mail-server` checks DNS; the following checks TCP connections:
+
+```bash
+php -r 'foreach (["jazzfreunde-mysql-database:3306", "jazzfreunde-mail-server:587"] as $address) { $s = @stream_socket_client("tcp://$address", $errno, $error, 3); echo "$address: ", $s ? "reachable\n" : "$error\n"; if ($s) fclose($s); }'
+```
+
+phpMyAdmin is available at `http://localhost:81` and MailDev at `http://localhost:82` on the host. The database, mail and their contents are shared, not isolated between containers.
+
+Disconnect before removing or recreating the Compose network, and reconnect afterwards if needed:
+
+```bash
+docker network disconnect jazzfreunde-dev-environment_default <container-id>
+```
+
+Do not use `docker compose down -v` or delete the shared database volume; the Compose project and volume retain their existing identity.
 
 ### Static Code Analysis
 
@@ -103,7 +146,7 @@ This validates the project and dependency templates except Symfony's unused Zurb
 
 ### Local Email Server
 
-All outgoing email is intercepted by a local SMTP server. You can inspect all email traffic at http://localhost:82.
+When the optional shared services are running and connected, outgoing email is intercepted by MailDev at http://localhost:82.
 
 ## API Documentation
 
