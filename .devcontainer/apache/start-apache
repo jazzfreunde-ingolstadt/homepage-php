@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+exec sudo env APACHE_DOCUMENT_ROOT="$APACHE_DOCUMENT_ROOT" PHP_INI_SCAN_DIR=:/usr/local/etc/php/apache-conf.d apache2ctl -k start

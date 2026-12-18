@@ -1,9 +1,0 @@
-ARG node_version
-
-FROM node:${node_version}
-
-RUN apt-get update && \
-    apt-get upgrade -y
-RUN apt-get install -y git
-
-SHELL ["/bin/bash", "--login", "-c"]

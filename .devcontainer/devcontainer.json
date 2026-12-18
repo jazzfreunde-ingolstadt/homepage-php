@@ -1,0 +1,56 @@
+{
+  "name": "jazzfreunde-monorepo",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "initializeCommand": [
+    "sh",
+    "-c",
+    "test -n \"$JAZZFREUNDE_GIT_COMMON_DIR\" && test -d \"$JAZZFREUNDE_GIT_COMMON_DIR\" || { echo 'Run .devcontainer/up.sh from the WSL host to start this container.' >&2; exit 1; }"
+  ],
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "runArgs": [
+    "--name", "${localEnv:JAZZFREUNDE_CONTAINER_NAME}",
+    "--security-opt", "seccomp=${localWorkspaceFolder}/.devcontainer/seccomp.json"
+  ],
+  "remoteUser": "developer",
+  "updateRemoteUserUID": true,
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "mounts": [
+    "source=${localEnv:JAZZFREUNDE_GIT_COMMON_DIR},target=${localEnv:JAZZFREUNDE_GIT_COMMON_DIR},type=bind"
+  ],
+  "postCreateCommand": ["git", "config", "--global", "--add", "safe.directory", "${containerWorkspaceFolder}"],
+  "containerEnv": {
+    "APP_ENV": "dev",
+    "NODE_ENV": "development",
+    "APACHE_DOCUMENT_ROOT": "${containerWorkspaceFolder}/api/public"
+  },
+  "forwardPorts": [80, 443],
+  "portsAttributes": {
+    "80": { "label": "Apache HTTP" },
+    "443": { "label": "Apache HTTPS" }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "git.path": "/usr/bin/git"
+      },
+      "extensions": [
+        "bmewburn.vscode-intelephense-client",
+        "junstyle.php-cs-fixer",
+        "neilbrayfield.php-docblocker",
+        "esbenp.prettier-vscode",
+        "xdebug.php-debug",
+        "jakebathman.mysql-syntax",
+        "rholdos.twig-language-support",
+        "bradlc.vscode-tailwindcss",
+        "mblode.twig-language-2",
+        "naumovs.color-highlight",
+        "ms-vscode.vscode-typescript-next",
+        "astro-build.astro-vscode",
+        "unifiedjs.vscode-mdx"
+      ]
+    }
+  }
+}

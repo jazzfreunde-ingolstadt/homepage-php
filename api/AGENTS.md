@@ -6,6 +6,10 @@ When writing code follow these general guidelines to ensure readability, maintai
 
 Run PHP-CS-Fixer and PHPStan against the changed PHP files or their containing directory before completing a task. Pass file or directory paths as positional arguments to avoid scanning unrelated code and wasting agent/API resources. Use project-wide checks only for broad changes or when explicitly requested.
 
+## Shared Database
+
+Ask the developer to prepare the shared services before using a live database or mail server. Ask before importing or migrating the shared database; its data is shared across worktrees.
+
 ## Tools
 This section provides an overview of the tools and practices used in this project to ensure code quality and maintainability.
 
