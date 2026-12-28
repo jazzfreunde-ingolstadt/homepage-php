@@ -39,6 +39,44 @@ To ensure the integrity of the backend, all important backend functionality is c
 
 The VS Code task `Run Unit Tests` or `bin/phpunit` runs the PHPUnit tests using an in-memory database. Rendering tests need the generated app and mail entrypoints; build them after installing dependencies.
 
+### OAuth server
+
+The API provides an authorization-code server for the pre-registered first-party webapp. Requests must include an explicit `scope` and an S256 PKCE challenge. `authenticated` uses the existing email verification-code login; `registered` requires the existing login-link login. Only the configured first-party client is approved automatically. OAuth is not OpenID Connect.
+
+Existing API operations remain public. `GET /api/me` requires a bearer token and returns its `subject` (the email address) and `scopes`. The JWT is signed, not encrypted, so its subject is visible to anyone holding it. The authorization-server metadata is at `/.well-known/oauth-authorization-server` and the protected-resource metadata is at `/.well-known/oauth-protected-resource/api/me`.
+
+For example, after obtaining an access token, check it with `curl -H "Authorization: Bearer $ACCESS_TOKEN" https://localhost/api/me`. The OAuth routes are not yet included in the generated API Platform specification or TypeScript types.
+
+Access tokens last one hour. Refresh tokens last one month and rotate on use. Logging out of the website does not revoke already issued OAuth tokens. Restrict future registered-user operations using both the `registered` scope and the user's required role; a verification-code token never inherits registered-user roles. Symfony stores the granted scopes in the authentication token's `oauth2_scope` attribute.
+
+For local use, configure `OAUTH_ISSUER` to the actual HTTPS origin and set `OAUTH_ENCRYPTION_KEY` and `OAUTH_PASSPHRASE` to independent random secrets in the ignored `.env.local` file. For each secret, generate a separate hex value with `openssl rand -hex 32`. Generate a distinct signing key pair with restrictive file permissions:
+
+```bash
+umask 077
+bin/console league:oauth2-server:generate-keypair --skip-if-exists
+```
+
+The default key paths are under ignored `config/jwt/`. Keep private keys and secrets out of Git. Do not reuse them between local, staging and production environments.
+
+After preparing the database and applying the OAuth migration, register the webapp with its actual, exact callback URL:
+
+```bash
+bin/console league:oauth2-server:create-client --public \
+  --redirect-uri='https://webapp.example/callback' \
+  --grant-type=authorization_code --grant-type=refresh_token \
+  --scope=authenticated --scope=registered Webapp webapp
+```
+
+Replace the example callback before running the command. Redirect URIs match exactly except for loopback HTTP ports, which may vary as permitted by OAuth for native applications. The client ID must match `OAUTH_FIRST_PARTY_CLIENT_ID`, and the client must remain public with plain PKCE disabled. Register only trusted first-party clients. Access and refresh tokens and authorization codes can be removed after expiry with `bin/console league:oauth2-server:clear-expired-tokens`.
+
+For IONOS, provision the key files outside the deployed application and configure separate `OAUTH_STAGING_*` and `OAUTH_PRODUCTION_*` deployment secrets for `PRIVATE_KEY_PATH`, `PUBLIC_KEY_PATH`, `PASSPHRASE`, and `ENCRYPTION_KEY`. Set the secrets and key permissions before deploying; apply the migration and register the client using the deployment's own database. Ask before changing the shared development database.
+
+Unit tests cover OAuth authorization decisions, token identity selection, and identifier mapping. The HTTP tests cover the endpoint contracts, while the login journey tests verify that both existing email-login flows resume OAuth with the correct privileges. Run them without shared services:
+
+```bash
+./vendor/bin/phpunit --filter 'OAuth|AccessTokenHandlerTest|AuthenticationEntryPointTest'
+```
+
 ### Build Frontend
 
 The frontend uses Symfony's [Twig](https://twig.symfony.com/) by default.

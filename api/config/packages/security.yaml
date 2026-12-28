@@ -15,6 +15,18 @@ security:
       pattern: ^/(_(profiler|wdt)|css|images|js)/
       security: false
 
+    oauth_api:
+      pattern: ^/api/me$
+      stateless: true
+      provider: temporary_users
+      access_token:
+        token_handler: Jazzfreunde\Api\Service\Security\OAuth\AccessTokenHandler
+        resource_metadata:
+          resource: /api/me
+          authorization_servers: ['%env(OAUTH_ISSUER)%']
+          scopes_supported: ['authenticated', 'registered']
+          resource_name: Jazzfreunde API
+
     low_trust:
       lazy: true
       provider: all_users

@@ -1964,6 +1964,310 @@
                 },
                 "additionalProperties": false
             },
+            "league_oauth2_server": {
+                "$ref": "#/$defs/types/object_null_or_true",
+                "properties": {
+                    "authorization_server": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "private_key": {
+                                "$ref": "#/$defs/types/scalar",
+                                "description": "Full path to the private key file.\nHow to generate a private key: https://oauth2.thephpleague.com/installation/#generating-public-and-private-keys",
+                                "examples": [
+                                    "/var/oauth/private.key"
+                                ]
+                            },
+                            "private_key_passphrase": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "Passphrase of the private key, if any"
+                            },
+                            "encryption_key": {
+                                "$ref": "#/$defs/types/scalar",
+                                "description": "The plain string or the ascii safe string used to create a Defuse\\Crypto\\Key to be used as an encryption key.\nHow to generate an encryption key: https://oauth2.thephpleague.com/installation/#string-password"
+                            },
+                            "encryption_key_type": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "plain",
+                                "description": "The type of value of 'encryption_key'\nShould be either 'plain' or 'defuse'"
+                            },
+                            "access_token_ttl": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "PT1H",
+                                "description": "How long the issued access token should be valid for.\nThe value should be a valid interval: http://php.net/manual/en/dateinterval.construct.php#refsect1-dateinterval.construct-parameters"
+                            },
+                            "refresh_token_ttl": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "P1M",
+                                "description": "How long the issued refresh token should be valid for.\nThe value should be a valid interval: http://php.net/manual/en/dateinterval.construct.php#refsect1-dateinterval.construct-parameters"
+                            },
+                            "auth_code_ttl": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "PT10M",
+                                "description": "How long the issued auth code should be valid for.\nThe value should be a valid interval: http://php.net/manual/en/dateinterval.construct.php#refsect1-dateinterval.construct-parameters"
+                            },
+                            "device_code_ttl": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "PT10M",
+                                "description": "How long the issued device code should be valid for.\nThe value should be a valid interval: http://php.net/manual/en/dateinterval.construct.php#refsect1-dateinterval.construct-parameters"
+                            },
+                            "enable_client_credentials_grant": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Whether to enable the client credentials grant"
+                            },
+                            "enable_password_grant": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "Whether to enable the password grant"
+                            },
+                            "enable_refresh_token_grant": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Whether to enable the refresh token grant"
+                            },
+                            "enable_auth_code_grant": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Whether to enable the authorization code grant"
+                            },
+                            "require_code_challenge_for_public_clients": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Whether to require code challenge for public clients for the auth code grant"
+                            },
+                            "enable_implicit_grant": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "Whether to enable the implicit grant"
+                            },
+                            "persist_access_token": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Whether to enable access token saving to persistence layer"
+                            },
+                            "response_type_class": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "Define a custom ResponseType"
+                            },
+                            "revoke_refresh_tokens": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Whether to revoke refresh tokens after they were used for all grant types"
+                            },
+                            "enable_device_code_grant": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "Whether to enable the device code grant"
+                            },
+                            "device_code_verification_uri": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "",
+                                "description": "The full URI the user will need to visit to enter the user code"
+                            },
+                            "enable_device_code_verification_uri_complete_generation": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Whether to enable the generation of verification_uri_complete"
+                            },
+                            "device_code_polling_interval": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": 5,
+                                "description": "How soon (in seconds) can the device code be used to poll for the access token without being throttled"
+                            },
+                            "enable_device_code_polling_interval_visibility": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Whether to enable the visibility of polling interval"
+                            },
+                            "metadata": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "enabled": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": false
+                                            },
+                                            "issuer": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": null,
+                                                "description": "The issuer identifier: an https URL without query or fragment. Required when the metadata are enabled.\nIt may be an environment variable, the endpoint checks it when it is requested.",
+                                                "examples": [
+                                                    "https://auth.example.com"
+                                                ]
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": [
+                                            "boolean"
+                                        ]
+                                    }
+                                ],
+                                "default": {
+                                    "enabled": false,
+                                    "issuer": null
+                                },
+                                "description": "Serves the authorization server metadata document (RFC 8414).\nThe route is opt-in as well: import \"@LeagueOAuth2ServerBundle/config/routes_metadata.php\"."
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    "resource_server": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "public_key": {
+                                "$ref": "#/$defs/types/scalar",
+                                "description": "Full path to the public key file\nHow to generate a public key: https://oauth2.thephpleague.com/installation/#generating-public-and-private-keys",
+                                "examples": [
+                                    "/var/oauth/public.key"
+                                ]
+                            },
+                            "jwt_leeway": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "The leeway in seconds to allow for clock skew in JWT verification. Default PT0S (no leeway).",
+                                "examples": [
+                                    "PT60S"
+                                ]
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    "scopes": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "available": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/array_null",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "minItems": 1
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "minProperties": 1,
+                                        "minItems": 1
+                                    }
+                                ],
+                                "description": "Scopes that you wish to utilize in your application.\nThis should be a simple array of strings."
+                            },
+                            "default": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/array_null",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "minItems": 1
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "minProperties": 1,
+                                        "minItems": 1
+                                    }
+                                ],
+                                "description": "Scopes that will be assigned when no scope given.\nThis should be a simple array of strings."
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    "persistence": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "doctrine": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "entity_manager": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "default",
+                                        "description": "Name of the entity manager that you wish to use for managing clients and tokens."
+                                    },
+                                    "table_prefix": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "oauth2_",
+                                        "description": "Table name prefix."
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "in_memory": {
+                                "$ref": "#/$defs/types/scalar"
+                            },
+                            "custom": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "access_token_manager": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "description": "Service id of the custom access token manager"
+                                    },
+                                    "authorization_code_manager": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "description": "Service id of the custom authorization code manager"
+                                    },
+                                    "client_manager": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "description": "Service id of the custom client manager"
+                                    },
+                                    "refresh_token_manager": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "description": "Service id of the custom refresh token manager"
+                                    },
+                                    "device_code_manager": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "description": "Service id of the custom device code manager"
+                                    },
+                                    "credentials_revoker": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "description": "Service id of the custom credentials revoker"
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        },
+                        "additionalProperties": false,
+                        "description": "Configures different persistence methods that can be used by the bundle for saving client and token data.\nOnly one persistence method can be configured at a time."
+                    },
+                    "client": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "classname": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "League\\Bundle\\OAuth2ServerBundle\\Model\\Client",
+                                "description": "Set a custom client class. Must be a League\\Bundle\\OAuth2ServerBundle\\Model\\AbstractClient"
+                            },
+                            "allow_plaintext_secrets": {
+                                "$ref": "#/$defs/types/boolean_null",
+                                "default": null,
+                                "description": "Deprecated since league/oauth2-server-bundle 2.0: The \"allow_plaintext_secrets\" option is deprecated. Value is ignored. Remove it from your configuration.\n\nPlaintext client secrets are no longer supported.",
+                                "deprecated": true
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "classname": "League\\Bundle\\OAuth2ServerBundle\\Model\\Client",
+                            "allow_plaintext_secrets": null
+                        }
+                    },
+                    "role_prefix": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "ROLE_OAUTH2_",
+                        "description": "Set a custom prefix that replaces the default 'ROLE_OAUTH2_' role prefix"
+                    }
+                },
+                "additionalProperties": false
+            },
             "mailer": {
                 "anyOf": [
                     {
@@ -7259,6 +7563,9 @@
                                         }
                                     },
                                     "additionalProperties": false
+                                },
+                                "oauth2": {
+                                    "$ref": "#/$defs/types/object_null_or_true"
                                 },
                                 "login_link": {
                                     "$ref": "#/$defs/types/object_null_or_true",
@@ -13663,6 +13970,9 @@
         "framework": {
             "$ref": "#/$defs/nodes/framework"
         },
+        "league_oauth2_server": {
+            "$ref": "#/$defs/nodes/league_oauth2_server"
+        },
         "mailer": {
             "$ref": "#/$defs/nodes/mailer"
         },
@@ -13754,6 +14064,9 @@
                     "$ref": "#/$defs/nodes/framework"
                 },
                 "imports": true,
+                "league_oauth2_server": {
+                    "$ref": "#/$defs/nodes/league_oauth2_server"
+                },
                 "mailer": {
                     "$ref": "#/$defs/nodes/mailer"
                 },
@@ -13856,6 +14169,9 @@
                     "$ref": "#/$defs/nodes/framework"
                 },
                 "imports": true,
+                "league_oauth2_server": {
+                    "$ref": "#/$defs/nodes/league_oauth2_server"
+                },
                 "mailer": {
                     "$ref": "#/$defs/nodes/mailer"
                 },
@@ -13955,6 +14271,9 @@
                 },
                 "framework": {
                     "$ref": "#/$defs/nodes/framework"
+                },
+                "league_oauth2_server": {
+                    "$ref": "#/$defs/nodes/league_oauth2_server"
                 },
                 "mailer": {
                     "$ref": "#/$defs/nodes/mailer"

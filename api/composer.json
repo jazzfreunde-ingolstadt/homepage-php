@@ -17,6 +17,7 @@
         "doctrine/orm": "^3.7",
         "dragonmantank/cron-expression": "^3.6",
         "endroid/qr-code-bundle": "^6.0",
+        "league/oauth2-server-bundle": "^2.1",
         "michelf/php-markdown": "^2.0",
         "monolog/monolog": "^3.2",
         "nelmio/security-bundle": "^3.4",
