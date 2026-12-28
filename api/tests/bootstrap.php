@@ -14,8 +14,11 @@ if (!is_string($appEnv)) {
     throw new RuntimeException('APP_ENV must be defined as a string.');
 }
 
+$_SERVER['APP_ENV'] = $appEnv;
+$_SERVER['APP_DEBUG'] = $_ENV['APP_DEBUG'] ?? null;
+
 passthru(sprintf(
-    'APP_ENV=%s php "%s/../bin/console" cache:clear --no-warmup',
-    $appEnv,
-    __DIR__
+    'php "%s/../bin/console" cache:clear --env=%s --no-warmup',
+    __DIR__,
+    $appEnv
 ));

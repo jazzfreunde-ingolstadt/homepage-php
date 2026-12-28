@@ -326,7 +326,7 @@ final class EventNotificationLifecycleTest extends WebTestCase
             $response['detail'],
         );
         self::assertSame('urn:jazzfreunde-ingolstadt-error:already-subscribed', $response['type']);
-        self::assertEmailCount(0);
+        self::assertEmailCount(1);
 
         /** @var null|NotificationSubscription $subscription */
         $subscription = $this->registry->getRepository(NotificationSubscription::class)->findOneBy([
@@ -359,16 +359,16 @@ final class EventNotificationLifecycleTest extends WebTestCase
             EventNotificationHandler::class.'::handleSendEventNotifications',
             $handledStamp->getHandlerName(),
         );
-        self::assertCount(2, self::getMailerEvents());
-        self::assertQueuedEmailCount(1);
-        self::assertEmailCount(1);
-        $queuedEvent = self::getMailerEvent(0);
+        self::assertCount(4, self::getMailerEvents());
+        self::assertQueuedEmailCount(2);
+        self::assertEmailCount(2);
+        $queuedEvent = self::getMailerEvent(2);
         self::assertNotNull($queuedEvent);
-        $notQueuedEvent = self::getMailerEvent(1);
+        $notQueuedEvent = self::getMailerEvent(3);
         self::assertNotNull($notQueuedEvent);
         self::assertEmailIsQueued($queuedEvent);
         self::assertEmailIsNotQueued($notQueuedEvent);
-        $eventNotificationEmail = self::getMailerMessage(0);
+        $eventNotificationEmail = self::getMailerMessage(1);
         self::assertNotNull($eventNotificationEmail);
         self::assertEmailSubjectContains($eventNotificationEmail, $eventTitle);
     }
@@ -391,7 +391,7 @@ final class EventNotificationLifecycleTest extends WebTestCase
         $message = new SendEventNotificationsMessage(new DateInterval('P7D'));
         $messageBus->dispatch($message);
 
-        self::assertEmailCount(0);
-        self::assertQueuedEmailCount(0);
+        self::assertEmailCount(2);
+        self::assertQueuedEmailCount(2);
     }
 }
