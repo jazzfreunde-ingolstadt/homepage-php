@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Jazzfreunde\UnitTest;
 
 use Jazzfreunde\UnitTest\Trait\SetupDatabaseTrait;
+use Lcobucci\JWT\Encoding\JoseEncoder;
+use Lcobucci\JWT\Token\Parser;
+use Lcobucci\JWT\UnencryptedToken;
 use League\Bundle\OAuth2ServerBundle\Manager\ClientManagerInterface;
 use League\Bundle\OAuth2ServerBundle\Model\Client;
 use League\Bundle\OAuth2ServerBundle\ValueObject\Grant;
@@ -15,6 +18,10 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 
+use function array_key_exists;
+use function is_array;
+use function is_string;
+
 /**
  * Shared client setup and requests for OAuth browser tests.
  *
@@ -24,8 +31,10 @@ abstract class OAuthWebTestCase extends WebTestCase
 {
     use SetupDatabaseTrait;
 
+    protected const string APP_URL = 'https://api.example.test';
     protected const string CALLBACK = 'https://webapp.example.test/callback';
     protected const string VERIFIER = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~';
+    protected const string PROTECTED_RESOURCE = '/_test/oauth/session';
 
     protected KernelBrowser $client;
 
@@ -40,7 +49,7 @@ abstract class OAuthWebTestCase extends WebTestCase
         if (false === $key || !openssl_pkey_export($key, $privateKey) || false === $details = openssl_pkey_get_details($key)) {
             throw new RuntimeException('Unable to generate temporary OAuth test keys.');
         }
-        if (!\is_string($privateKey) || !\is_string($details['key'] ?? null)) {
+        if (!is_string($privateKey) || !is_string($details['key'] ?? null)) {
             throw new RuntimeException('Unable to read temporary OAuth test keys.');
         }
 
@@ -49,8 +58,7 @@ abstract class OAuthWebTestCase extends WebTestCase
             'OAUTH_PUBLIC_KEY' => $details['key'],
             'OAUTH_PASSPHRASE' => '',
             'OAUTH_ENCRYPTION_KEY' => bin2hex(random_bytes(32)),
-            'OAUTH_FIRST_PARTY_CLIENT_ID' => 'webapp',
-            'OAUTH_ISSUER' => 'https://localhost',
+            'APP_URL' => self::APP_URL,
         ] as $name => $value) {
             self::$originalEnvironment[$name] = [
                 'env' => $_ENV[$name] ?? null,
@@ -91,6 +99,9 @@ abstract class OAuthWebTestCase extends WebTestCase
         $this->client->disableReboot();
     }
 
+    /**
+     * Registers the public webapp with code and refresh grants in the isolated test database.
+     */
     protected function registerOAuthClient(): void
     {
         $this->initDatabase($this->client->getKernel());
@@ -98,7 +109,7 @@ abstract class OAuthWebTestCase extends WebTestCase
         $oauthClient = new Client('Webapp', 'webapp', null);
         $oauthClient->setRedirectUris(new RedirectUri(self::CALLBACK));
         $oauthClient->setGrants(new Grant('authorization_code'), new Grant('refresh_token'));
-        $oauthClient->setScopes(new Scope('authenticated'), new Scope('registered'));
+        $oauthClient->setScopes(new Scope('authenticated'), new Scope('registered'), new Scope('openid'), new Scope('email'));
         self::getContainer()->get(ClientManagerInterface::class)->save($oauthClient);
     }
 
@@ -116,9 +127,16 @@ abstract class OAuthWebTestCase extends WebTestCase
         ];
     }
 
-    protected function requestAuthorization(string $scope): void
+    /**
+     * Starts authorization and adds a nonce only when the test requests one.
+     */
+    protected function requestAuthorization(string $scope, ?string $nonce = null): void
     {
-        $this->client->request(Request::METHOD_GET, '/oauth/authorize', $this->authorizationParameters($scope));
+        $parameters = $this->authorizationParameters($scope);
+        if (null !== $nonce) {
+            $parameters['nonce'] = $nonce;
+        }
+        $this->client->request(Request::METHOD_GET, '/oauth/authorize', $parameters);
         self::assertResponseRedirects();
     }
 
@@ -145,7 +163,11 @@ abstract class OAuthWebTestCase extends WebTestCase
         ]);
     }
 
-    /** @return array{access_token: string, refresh_token: string} */
+    /**
+     * Redeems a code and keeps the ID token only when the server issues one.
+     *
+     * @return array{access_token: string, refresh_token: string, id_token?: string}
+     */
     protected function exchangeCode(string $code): array
     {
         $this->requestCodeExchange($code);
@@ -154,19 +176,40 @@ abstract class OAuthWebTestCase extends WebTestCase
         self::assertIsString($tokens['access_token'] ?? null);
         self::assertIsString($tokens['refresh_token'] ?? null);
 
-        return ['access_token' => $tokens['access_token'], 'refresh_token' => $tokens['refresh_token']];
+        $result = ['access_token' => $tokens['access_token'], 'refresh_token' => $tokens['refresh_token']];
+        if (array_key_exists('id_token', $tokens)) {
+            self::assertIsString($tokens['id_token']);
+            $result['id_token'] = $tokens['id_token'];
+        }
+
+        return $result;
     }
 
-    protected function requestMe(string $accessToken): void
+    /**
+     * Sends a bearer token through Symfony's firewall at the test-only resource.
+     */
+    protected function requestProtectedResource(string $accessToken): void
     {
-        $this->client->request(Request::METHOD_GET, '/api/me', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$accessToken]);
+        $this->client->request(Request::METHOD_GET, self::PROTECTED_RESOURCE, server: ['HTTP_AUTHORIZATION' => 'Bearer '.$accessToken]);
+    }
+
+    /**
+     * Asserts that an ID token is present and parses it without verifying its signature.
+     */
+    protected function parseIdToken(?string $token): UnencryptedToken
+    {
+        self::assertNotEmpty($token);
+        $parsed = (new Parser(new JoseEncoder()))->parse($token);
+        self::assertInstanceOf(UnencryptedToken::class, $parsed);
+
+        return $parsed;
     }
 
     /** @return array<array-key, mixed> */
     protected function json(): array
     {
         $response = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        if (!\is_array($response)) {
+        if (!is_array($response)) {
             throw new RuntimeException('Expected a JSON object.');
         }
 

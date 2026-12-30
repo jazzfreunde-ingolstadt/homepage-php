@@ -10,7 +10,6 @@ services:
 
     Jazzfreunde\Api\Service\:
         resource: '%kernel.project_dir%/src/Service/'
-        exclude: 'Security/**'
 
     Jazzfreunde\Api\Repository\:
         resource: '%kernel.project_dir%/src/Repository/'
@@ -45,5 +44,10 @@ services:
 
     Jazzfreunde\Api\Service\Security\OAuth\AccessTokenHandler:
         arguments:
-            $registeredUsers: '@security.user.provider.concrete.users'
             $temporaryUsers: '@jazzfreunde.security.temporary_user_provider'
+
+when@test:
+    services:
+        Jazzfreunde\UnitTest\OAuthSessionController:
+            autowire: true
+            tags: ['controller.service_arguments']

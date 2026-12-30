@@ -10,6 +10,8 @@ use Doctrine\DBAL\Types\StringType;
 use Jazzfreunde\Api\Type\Primitive\HexToken;
 use Override;
 
+use function is_string;
+
 /**
  * hexadecimal token type.
  */
@@ -35,7 +37,7 @@ final class HexTokenType extends StringType
     #[Override]
     public function convertToPHPValue(mixed $value, AbstractPlatform $platform): mixed
     {
-        if (!\is_string($value)) {
+        if (!is_string($value)) {
             throw new ConversionException(sprintf("Value for conversion to type '%s' must be a string.", HexToken::class));
         }
 
@@ -49,7 +51,7 @@ final class HexTokenType extends StringType
     #[Override]
     public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): mixed
     {
-        if (\is_string($value)) {
+        if (is_string($value)) {
             return $value;
         }
 

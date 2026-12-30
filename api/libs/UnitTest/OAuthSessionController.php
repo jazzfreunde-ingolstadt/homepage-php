@@ -2,27 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Jazzfreunde\Api\Controller\Security;
+namespace Jazzfreunde\UnitTest;
 
+use Jazzfreunde\Api\Service\Security\Attribute\FirewallEntryPoint;
 use LogicException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Http\Authenticator\AccessTokenAuthenticator;
 
 /**
- * Exposes the current OAuth token's authenticated identity.
+ * Test-only bearer resource for exercising the authenticator over HTTP.
  */
+#[FirewallEntryPoint('oauth_api')]
 final readonly class OAuthSessionController
 {
     public function __construct(private Security $security) {}
 
     /**
-     * Return the token subject and granted scopes.
+     * Returns the access token's user identifier and scopes for assertions, not the OIDC subject.
      */
-    #[Route('/api/me', name: 'oauth_session', methods: [Request::METHOD_GET])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function __invoke(): JsonResponse
     {

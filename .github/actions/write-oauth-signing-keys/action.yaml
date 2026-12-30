@@ -1,0 +1,47 @@
+name: "Write OAuth signing keys"
+description: "Validate and write the RSA signing keys to the rendered Deploy Now artifact"
+
+inputs:
+  private-key:
+    description: "Private RSA key in PEM format"
+    required: true
+  public-key:
+    description: "Public RSA key in PEM format"
+    required: true
+  passphrase:
+    description: "Passphrase for an encrypted private key"
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: "Validate and write signing keys"
+      shell: bash
+      working-directory: deployment
+      env:
+        OAUTH_PRIVATE_KEY: ${{ inputs.private-key }}
+        OAUTH_PUBLIC_KEY: ${{ inputs.public-key }}
+        OAUTH_PASSPHRASE: ${{ inputs.passphrase }}
+      run: |
+        if [[ ! -f config/.htaccess ]]; then
+          echo "::error::The deployment artifact is missing config/.htaccess. Rebuild it before deploying."
+          exit 1
+        fi
+
+        if [[ -z "$OAUTH_PRIVATE_KEY" || -z "$OAUTH_PUBLIC_KEY" ]]; then
+          echo "::error::Set both OAuth signing key secrets for this deployment."
+          exit 1
+        fi
+
+        if ! derived=$(printf '%s\n' "$OAUTH_PRIVATE_KEY" | openssl rsa -passin env:OAUTH_PASSPHRASE -pubout 2>/dev/null) ||
+           ! published=$(printf '%s\n' "$OAUTH_PUBLIC_KEY" | openssl rsa -pubin -pubout 2>/dev/null) ||
+           [[ "$derived" != "$published" ]]; then
+          echo "::error::The selected OAuth secrets must contain a matching RSA key pair and the correct passphrase."
+          exit 1
+        fi
+
+        umask 077
+        install -d -m 700 config/jwt
+        printf '%s\n' "$OAUTH_PRIVATE_KEY" > config/jwt/private.pem
+        printf '%s\n' "$OAUTH_PUBLIC_KEY" > config/jwt/public.pem
+        chmod 600 config/jwt/private.pem config/jwt/public.pem

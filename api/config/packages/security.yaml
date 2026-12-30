@@ -16,16 +16,11 @@ security:
       security: false
 
     oauth_api:
-      pattern: ^/api/me$
       stateless: true
       provider: temporary_users
+      request_matcher: jazzfreunde.security.request_matcher.oauth_api
       access_token:
         token_handler: Jazzfreunde\Api\Service\Security\OAuth\AccessTokenHandler
-        resource_metadata:
-          resource: /api/me
-          authorization_servers: ['%env(OAUTH_ISSUER)%']
-          scopes_supported: ['authenticated', 'registered']
-          resource_name: Jazzfreunde API
 
     low_trust:
       lazy: true
@@ -80,3 +75,10 @@ services:
     arguments:
       $controllerResolver: '@controller_resolver'
       $firewallName: 'main'
+
+  jazzfreunde.security.request_matcher.oauth_api:
+    class: Jazzfreunde\Api\Service\Security\Request\RequestMatcher
+    factory: [null, 'create']
+    arguments:
+      $controllerResolver: '@controller_resolver'
+      $firewallName: 'oauth_api'

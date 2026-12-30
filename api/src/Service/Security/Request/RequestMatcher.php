@@ -14,6 +14,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcherInterface;
 use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
 
+use function is_array;
+use function is_string;
+
 /**
  * Checks if a request matches a specific firewall name.
  */
@@ -71,10 +74,10 @@ final class RequestMatcher implements RequestMatcherInterface
     public function getControllerReflector(Request $request): ?ReflectionFunctionAbstract
     {
         $controller = $this->controllerResolver->getController($request);
-        if (\is_array($controller) && method_exists(...$controller)) {
+        if (is_array($controller) && method_exists(...$controller)) {
             return new ReflectionMethod(...$controller);
         }
-        if (\is_string($controller) && str_contains($controller, '::')) {
+        if (is_string($controller) && str_contains($controller, '::')) {
             return new ReflectionMethod(...explode('::', $controller, 2));
         }
         if ($controller instanceof Closure) {

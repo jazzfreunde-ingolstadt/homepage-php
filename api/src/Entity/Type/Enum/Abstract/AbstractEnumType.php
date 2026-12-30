@@ -14,6 +14,9 @@ use InvalidArgumentException;
 use Override;
 use ValueError;
 
+use function is_int;
+use function is_string;
+
 /**
  * @template TEnum of BackedEnum
  * Basisklasse Doctrine Enum Typ
@@ -91,7 +94,7 @@ abstract class AbstractEnumType extends Type
     #[Override]
     public function convertToPHPValue(mixed $value, AbstractPlatform $platform): mixed
     {
-        if (!\is_string($value)) {
+        if (!is_string($value)) {
             throw new ConversionException(sprintf("Value for conversion to type '%s' must be a string.", static::ENUM_CLASS_NAME));
         }
 
@@ -108,7 +111,7 @@ abstract class AbstractEnumType extends Type
     #[Override]
     public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): mixed
     {
-        if (\is_string($value) || \is_int($value)) {
+        if (is_string($value) || is_int($value)) {
             $value = static::tryFrom($value);
         }
 

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Jazzfreunde\Api\Tests\Service\Security\OAuth;
 
+use Doctrine\ORM\EntityManagerInterface;
+use Jazzfreunde\Api\Entity\Security\User;
 use Jazzfreunde\Api\Service\Security\OAuth\AccessTokenHandler;
+use Jazzfreunde\Api\Service\Security\OAuth\OAuthAccountIdentity;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use League\OAuth2\Server\ResourceServer;
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -14,6 +17,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @internal
@@ -23,36 +27,39 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 final class AccessTokenHandlerTest extends TestCase
 {
     private const string EMAIL = 'member@example.test';
+    private const string ACCOUNT_UUID = 'e05aa696-0b29-4beb-9fac-a3218c45acf6';
 
     /** @param list<string> $scopes */
-    #[TestWith([['authenticated'], false])]
-    #[TestWith([['authenticated', 'registered'], true])]
-    public function testLoadsIdentityFromProviderAllowedByVerifiedScopes(array $scopes, bool $registered): void
+    #[TestWith([self::EMAIL, ['authenticated'], false])]
+    #[TestWith([self::ACCOUNT_UUID, ['authenticated', 'registered'], true])]
+    public function testLoadsIdentityFromProviderAllowedByVerifiedScopes(string $identifier, array $scopes, bool $registered): void
     {
         $resourceServer = $this->createMock(ResourceServer::class);
         $resourceServer->expects(self::once())
             ->method('validateAuthenticatedRequest')
-            ->willReturnCallback(static function (ServerRequestInterface $request) use ($scopes): ServerRequestInterface {
+            ->willReturnCallback(static function (ServerRequestInterface $request) use ($identifier, $scopes): ServerRequestInterface {
                 self::assertSame('Bearer test-token', $request->getHeaderLine('Authorization'));
 
-                return $request->withAttribute('oauth_user_id', self::EMAIL)->withAttribute('oauth_scopes', $scopes);
+                return $request->withAttribute('oauth_user_id', $identifier)->withAttribute('oauth_scopes', $scopes);
             });
-        $user = $this->createStub(UserInterface::class);
-        $allowedProvider = $this->createMock(UserProviderInterface::class);
-        $allowedProvider->expects(self::once())->method('loadUserByIdentifier')->with(self::EMAIL)->willReturn($user);
-        $otherProvider = $this->createMock(UserProviderInterface::class);
-        $otherProvider->expects(self::never())->method('loadUserByIdentifier');
+        $entities = $this->createMock(EntityManagerInterface::class);
+        $temporaryUsers = $this->createMock(UserProviderInterface::class);
+        if ($registered) {
+            $user = $this->createStub(User::class);
+            $user->uuid = Uuid::fromRfc4122(self::ACCOUNT_UUID);
+            $entities->expects(self::once())->method('find')->with(User::class, $user->uuid)->willReturn($user);
+            $temporaryUsers->expects(self::never())->method('loadUserByIdentifier');
+        } else {
+            $user = $this->createStub(UserInterface::class);
+            $entities->expects(self::never())->method('find');
+            $temporaryUsers->expects(self::once())->method('loadUserByIdentifier')->with(self::EMAIL)->willReturn($user);
+        }
 
-        $handler = new AccessTokenHandler(
-            $resourceServer,
-            new Psr17Factory(),
-            $registered ? $allowedProvider : $otherProvider,
-            $registered ? $otherProvider : $allowedProvider,
-        );
+        $handler = new AccessTokenHandler($resourceServer, new Psr17Factory(), new OAuthAccountIdentity($entities), $temporaryUsers);
         $badge = $handler->getUserBadgeFrom('test-token');
 
         self::assertSame($user, $badge->getUser());
-        self::assertSame(self::EMAIL, $badge->getUserIdentifier());
+        self::assertSame($identifier, $badge->getUserIdentifier());
         self::assertSame(['scope' => $scopes], $badge->getAttributes());
     }
 
@@ -62,7 +69,7 @@ final class AccessTokenHandlerTest extends TestCase
         $rejection = OAuthServerException::accessDenied();
         $resourceServer->method('validateAuthenticatedRequest')->willThrowException($rejection);
         $provider = $this->createStub(UserProviderInterface::class);
-        $handler = new AccessTokenHandler($resourceServer, new Psr17Factory(), $provider, $provider);
+        $handler = new AccessTokenHandler($resourceServer, new Psr17Factory(), new OAuthAccountIdentity($this->createStub(EntityManagerInterface::class)), $provider);
 
         try {
             $handler->getUserBadgeFrom('invalid');
@@ -75,6 +82,8 @@ final class AccessTokenHandlerTest extends TestCase
     #[TestWith([null, ['registered']], 'missing subject')]
     #[TestWith(['', ['registered']], 'empty subject')]
     #[TestWith([self::EMAIL, 'registered'], 'non-array scopes')]
+    #[TestWith([self::EMAIL, ['registered']], 'an email cannot identify a registered account')]
+    #[TestWith([self::ACCOUNT_UUID, ['authenticated']], 'missing account cannot become a guest identity')]
     public function testRejectsIncompleteValidatedClaims(?string $subject, mixed $scopes): void
     {
         $factory = new Psr17Factory();
@@ -83,7 +92,7 @@ final class AccessTokenHandlerTest extends TestCase
             $factory->createServerRequest('GET', '/')->withAttribute('oauth_user_id', $subject)->withAttribute('oauth_scopes', $scopes),
         );
         $provider = $this->createStub(UserProviderInterface::class);
-        $handler = new AccessTokenHandler($resourceServer, $factory, $provider, $provider);
+        $handler = new AccessTokenHandler($resourceServer, $factory, new OAuthAccountIdentity($this->createStub(EntityManagerInterface::class)), $provider);
 
         $this->expectException(BadCredentialsException::class);
         $handler->getUserBadgeFrom('test-token');

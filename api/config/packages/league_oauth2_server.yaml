@@ -13,14 +13,15 @@ league_oauth2_server:
         enable_refresh_token_grant: true
         require_code_challenge_for_public_clients: true
         persist_access_token: true
+        response_type_class: Jazzfreunde\Api\Service\Security\OAuth\OidcTokenResponse
         revoke_refresh_tokens: true
         metadata:
             enabled: true
-            issuer: '%env(OAUTH_ISSUER)%'
+            issuer: '%env(APP_URL)%'
     resource_server:
         public_key: '%env(resolve:OAUTH_PUBLIC_KEY)%'
     scopes:
-        available: ['authenticated', 'registered']
+        available: ['authenticated', 'registered', 'openid', 'email']
         default: ['authenticated']
     persistence:
         doctrine: null

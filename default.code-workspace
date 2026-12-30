@@ -1,8 +1,6 @@
 {
   "folders": [
-    { "name": "api", "path": "api" },
-    { "name": "webapp", "path": "webapp" },
-    { "name": "shared", "path": "shared" }
+    { "path": "." }
   ],
   "settings": {
     "explorer.autoRevealExclude": {

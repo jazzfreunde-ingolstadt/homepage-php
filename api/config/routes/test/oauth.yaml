@@ -1,0 +1,4 @@
+test_oauth_session:
+    path: /_test/oauth/session
+    methods: [GET]
+    controller: Jazzfreunde\UnitTest\OAuthSessionController::__invoke
