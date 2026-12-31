@@ -37,6 +37,7 @@
         "symfony/flex": "^2.4",
         "symfony/form": "*",
         "symfony/framework-bundle": "*",
+        "symfony/http-client": "*",
         "symfony/http-foundation": "*",
         "symfony/ldap": "*",
         "symfony/mailer": "*",
