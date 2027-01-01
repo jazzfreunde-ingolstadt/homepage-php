@@ -12,7 +12,4 @@
     "php-cs-fixer.autoFixBySemicolon": true,
     "php-cs-fixer.exclude": ["**/var", "**/vendor", "**/node_modules"]
   },
-  "extensions": {
-    "recommendations": ["eamodio.gitlens"]
-  }
 }

@@ -85,7 +85,18 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "api:generate": "bin/console api:openapi:export --yaml --output=../shared/api/specs/jazzfreunde-api.openapi.yaml"
+        "api:generate": "bin/console api:openapi:export --yaml --output=../shared/api/specs/jazzfreunde-api.openapi.yaml",
+        "api:migrate-database": "bin/console doctrine:migrations:migrate --no-interaction",
+        "api:dump-sitemaps": "bin/console presta:sitemaps:dump --env=prod --no-debug",
+        "php:check": "bin/php-cs-fixer check",
+        "php:analyze": "bin/phpstan analyse --error-format=raw",
+        "twig:lint": "bin/console lint:twig --excludes=zurb_2",
+        "cache:clear": "bin/console cache:clear --env=dev",
+        "cache:warmup": "bin/console cache:warmup --env=dev",
+        "phpunit:test": "bin/phpunit --testsuite=unit,integration,functional --testdox --display-notices --display-phpunit-notices --display-deprecations --display-phpunit-deprecations --display-warnings",
+        "phpunit:profile": "bin/phpunit --testsuite=unit,integration,functional --log-junit=var/log/junit.xml",
+        "encore:build": "npm run app:build:dev && npm run mail:build:dev"
+
     },
     "conflict": {
         "symfony/symfony": "*"

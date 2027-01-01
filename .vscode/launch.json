@@ -5,7 +5,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Listen for Xdebug",
+            "name": "php:xdebug",
             "type": "php",
             "request": "launch",
             "hostname": "0.0.0.0",
@@ -21,7 +21,7 @@
             }
         },
         {
-            "name": "Debug current unit test",
+            "name": "php:phpunit",
             "type": "php",
             "request": "launch",
             "program": "${workspaceFolder}/bin/phpunit",
@@ -41,22 +41,11 @@
             }
         },
         {
-            "name": "Launch migration in debug mode",
-            "type": "php",
+            "name": "astro:dev",
+            "command": "./node_modules/.bin/astro dev",
+            "cwd": "${workspaceFolder}",
             "request": "launch",
-            "program": "${workspaceFolder}/bin/console",
-            "args": [
-                "doctrine:migrations:migrate",
-                "--no-interaction"
-            ],
-            "port": 9003,
-            "runtimeExecutable": "/usr/local/bin/php",
-            "env": {
-                "XDEBUG_MODE": "debug",
-                "XDEBUG_CONFIG": "client_host=127.0.0.1 client_port=9003",
-                "DEBUG_MODE": "true",
-                "XDEBUG_SESSION": "true"
-            }
+            "type": "node-terminal"
         }
     ]
 }

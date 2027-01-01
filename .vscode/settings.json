@@ -22,5 +22,9 @@
     "chat.tools.terminal.autoApprove": {
         "bin/phpunit": true,
         "bin/console": true
-    }
+    },
+    "js/ts.format.semicolons": "remove",
+    "js/ts.preferences.quoteStyle": "single",
+    "prettier.semi": false,
+    "prettier.singleQuote": true,
 }
