@@ -1,8 +1,6 @@
 {
   "folders": [
-    { "name": "api", "path": "api" },
-    { "name": "webapp", "path": "webapp" },
-    { "name": "shared", "path": "shared" }
+    { "path": "." }
   ],
   "settings": {
     "explorer.autoRevealExclude": {
@@ -14,7 +12,4 @@
     "php-cs-fixer.autoFixBySemicolon": true,
     "php-cs-fixer.exclude": ["**/var", "**/vendor", "**/node_modules"]
   },
-  "extensions": {
-    "recommendations": ["eamodio.gitlens"]
-  }
 }

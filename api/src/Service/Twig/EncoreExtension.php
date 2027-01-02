@@ -19,6 +19,7 @@ use Twig\TwigFunction;
 use function array_filter;
 use function array_map;
 use function implode;
+use function is_string;
 use function mb_convert_encoding;
 use function mb_detect_encoding;
 use function sprintf;
@@ -85,7 +86,7 @@ final class EncoreExtension extends AbstractExtension
 
         $source = '';
         foreach ($entryPoints as $entryPoint) {
-            if (!\is_string($entryPoint)) {
+            if (!is_string($entryPoint)) {
                 throw new RuntimeException('Encore CSS entrypoint must be a string.');
             }
             $source .= $this->readFile($this->publicDir.$entryPoint);

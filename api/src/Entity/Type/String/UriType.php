@@ -10,6 +10,8 @@ use Doctrine\DBAL\Types\StringType;
 use Jazzfreunde\Api\Type\Primitive\Uri;
 use Override;
 
+use function is_string;
+
 /**
  * URI type.
  */
@@ -34,7 +36,7 @@ final class UriType extends StringType
     #[Override]
     public function convertToPHPValue(mixed $value, AbstractPlatform $platform): mixed
     {
-        if (!\is_string($value)) {
+        if (!is_string($value)) {
             throw new ConversionException(sprintf("Value for conversion to type '%s' must be a string.", Uri::class));
         }
 
@@ -48,7 +50,7 @@ final class UriType extends StringType
     #[Override]
     public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): mixed
     {
-        if (\is_string($value)) {
+        if (is_string($value)) {
             return $value;
         }
 

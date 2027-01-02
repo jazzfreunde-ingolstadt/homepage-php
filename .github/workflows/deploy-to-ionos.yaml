@@ -31,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      contents: read
     strategy:
       matrix:
         deployment-id: ${{ fromJson(inputs.deployment-ids) }}
@@ -76,6 +77,13 @@ jobs:
           echo "DEPLOYMENT_SHA=${{ github.sha }}" >> $GITHUB_OUTPUT
           echo "DEPLOYMENT_SHA_SHORT=$(echo ${{ github.sha }} | cut -c 1-7)" >> $GITHUB_OUTPUT
 
+      - name: Set deployment secret prefix
+        env:
+          DEPLOYMENT_ID: ${{ matrix.deployment-id }}
+        run: |
+          deployment_id=$(printf '%s' "$DEPLOYMENT_ID" | tr '[:lower:]-' '[:upper:]_')
+          echo "IONOS_DEPLOYMENT_SECRET_PREFIX=IONOS_DEPLOYMENT_$deployment_id" >> "$GITHUB_ENV"
+
       - name: Render templates
         uses: ionos-deploy-now/template-renderer-action@v2
         id: template
@@ -92,8 +100,19 @@ jobs:
             sed -i $file -e 's|https://IONOS_DEPLOY_NOW_SITE_URL|${{ fromJson(steps.deployment.outputs.info).site-url }}|g'
           done
 
-      - name: Render SSH user secret name
-        run: echo SSH_USERNAME_SECRET=IONOS_DEPLOYMENT_`echo ${{ matrix.deployment-id }} | tr '[:lower:]' '[:upper:]' | tr '-' '_'`_SSH_USERNAME >> $GITHUB_ENV
+      - name: Check out the signing key action
+        uses: actions/checkout@v7
+        with:
+          path: deployment-actions
+          sparse-checkout: .github/actions/write-oauth-signing-keys
+          persist-credentials: false
+
+      - name: Write OAuth signing keys
+        uses: ./deployment-actions/.github/actions/write-oauth-signing-keys
+        with:
+          private-key: ${{ secrets[format('{0}_OAUTH_PRIVATE_KEY', env.IONOS_DEPLOYMENT_SECRET_PREFIX)] }}
+          public-key: ${{ secrets[format('{0}_OAUTH_PUBLIC_KEY', env.IONOS_DEPLOYMENT_SECRET_PREFIX)] }}
+          passphrase: ${{ secrets[format('{0}_OAUTH_PASSPHRASE', env.IONOS_DEPLOYMENT_SECRET_PREFIX)] }}
 
       - name: Deploy to IONOS
         uses: ionos-deploy-now/deploy-to-ionos-action@v2
@@ -104,7 +123,7 @@ jobs:
           branch-id: ${{ inputs.branch-id }}
           deployment-id: ${{ matrix.deployment-id }}
           deployment-info: ${{ steps.deployment.outputs.info }}
-          ssh-user: ${{ secrets[env.SSH_USERNAME_SECRET] }}
+          ssh-user: ${{ secrets[format('{0}_SSH_USERNAME', env.IONOS_DEPLOYMENT_SECRET_PREFIX)] }}
           ssh-key: ${{ secrets.IONOS_SSH_KEY }}
 
       - name: Update deployment status

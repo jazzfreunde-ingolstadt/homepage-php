@@ -33,6 +33,54 @@ Only a live environment needs the shared database, whose data is shared across w
 
 [siehe: Symfony - DoctrineMigrationsBundle](https://symfony.com/bundles/DoctrineMigrationsBundle/current/index.html)
 
+### Set up OAuth for local development
+
+From the API directory, run this once on a fresh checkout to generate local credentials:
+
+```bash
+(
+  set -eu
+  umask 077
+  mkdir -p config/jwt
+  for file in config/jwt/private.pem config/jwt/public.pem .env.dev.local; do
+    if [ -e "$file" ] || [ -L "$file" ]; then
+      printf 'Not overwriting %s; keep the existing settings and configure only the missing credentials.\n' "$file" >&2
+      exit 1
+    fi
+  done
+  openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out config/jwt/private.pem
+  openssl pkey -in config/jwt/private.pem -pubout -out config/jwt/public.pem
+  encryption_key=$(openssl rand -hex 32)
+  printf 'OAUTH_ENCRYPTION_KEY=%s\n' "$encryption_key" > .env.dev.local
+)
+```
+
+### Deploy OAuth signing keys
+
+For each Deploy Now deployment, add these GitHub Actions repository secrets:
+
+- `IONOS_DEPLOYMENT_<ID>_OAUTH_PRIVATE_KEY`
+- `IONOS_DEPLOYMENT_<ID>_OAUTH_PUBLIC_KEY`
+- `IONOS_DEPLOYMENT_<ID>_OAUTH_PASSPHRASE` (only for an encrypted private key)
+
+Use the same `IONOS_DEPLOYMENT_<ID>` prefix as the existing SSH username secret. The deployment ID is uppercase with underscores in place of hyphens. Use the full multiline RSA PEM contents, not file paths or base64. The signing key action and the deployed application use the same deployment-specific passphrase.
+
+ Also set the GitHub Actions repository secrets `OAUTH_STAGING_ENCRYPTION_KEY` and `OAUTH_PRODUCTION_ENCRYPTION_KEY`. Generate a separate value for each environment with `openssl rand -hex 32` and keep each value stable across deployments.
+
+Build a new artifact before deploying this change. The [signing key action](../.github/actions/write-oauth-signing-keys/action.yaml) writes the key pair to `config/jwt` immediately before upload to IONOS. Apache denies direct HTTP access to the entire `config` directory. The keys are not included in the stored build artifact. Keep them out of Git.
+
+### Provision the OAuth client
+
+Recurring Deploy Now deployments provision the client after migrations and before leaving maintenance mode. Set the GitHub Actions repository secret `OAUTH_STAGING_REDIRECT_URI` for staging and `OAUTH_PRODUCTION_REDIRECT_URI` for production to the exact HTTPS callback for each environment.
+
+If the callback URL contains an apostrophe, use `%27` instead in both the secret and the webapp's redirect URI. The two URLs must match exactly.
+
+For local setup or initial deployment, run migrations and then run this from the API directory with the environment's exact callback URL:
+
+```bash
+bin/console app:oauth:provision-client 'https://webapp.example.org/oauth/callback'
+```
+
 ### Run Unit Tests
 
 To ensure the integrity of the backend, all important backend functionality is covered by unit tests \([see: PHPUnit](https://phpunit.de/index.html)\).

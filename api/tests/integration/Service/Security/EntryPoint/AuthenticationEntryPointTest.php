@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JazzfreundeTests\Api\Tests\Service\Security\EntryPoint;
 
 use Jazzfreunde\Api\Service\Security\EntryPoint\AuthenticationEntryPoint;
+use Jazzfreunde\Api\Service\Security\Request\SessionHelper;
 use Jazzfreunde\UnitTest\UnitUnderTest;
 use LogicException;
 use PHPUnit\Framework\Attributes\Test;
@@ -14,6 +15,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -145,5 +147,32 @@ final class AuthenticationEntryPointTest extends TestCase
 
         $uut->target()
             ->start($request);
+    }
+
+    #[Test]
+    #[TestWith(['guest', 'low_trust', 'https://example.com/oauth/authorize/guest?state=oauth-state'])]
+    #[TestWith(['registered', 'main', '/existing-return-path'])]
+    public function oauthReturnTargetIsIndependentOfReferrer(string $route, string $firewall, string $expectedUri): void
+    {
+        $uut = new UnitUnderTest(AuthenticationEntryPoint::class);
+        $uut->mock(UrlGeneratorInterface::class)->method('generate')->willReturn('/login');
+        $uut->mock(Security::class)->method('getFirewallConfig')->willReturn(new FirewallConfig(
+            name: $firewall,
+            userChecker: 'user_checker',
+            securityEnabled: true,
+            stateless: false,
+            authenticators: [],
+        ));
+
+        $request = Request::create('https://example.com/oauth/authorize/'.$route.'?state=oauth-state');
+        $request->attributes->set('_route', 'oauth2_authorize_'.$route);
+        $request->headers->set('Referer', 'https://webapp.example.test/');
+        $session = new Session(new MockArraySessionStorage());
+        SessionHelper::setRedirectUri($session, '/existing-return-path');
+        $request->setSession($session);
+
+        $uut->target()->start($request);
+
+        self::assertSame($expectedUri, SessionHelper::getRedirectUri($session));
     }
 }

@@ -10,13 +10,15 @@ services:
 
     Jazzfreunde\Api\Service\:
         resource: '%kernel.project_dir%/src/Service/'
-        exclude: 'Security/**'
 
     Jazzfreunde\Api\Repository\:
         resource: '%kernel.project_dir%/src/Repository/'
 
     Jazzfreunde\Api\Controller\:
         resource: '%kernel.project_dir%/src/Controller/'
+
+    Jazzfreunde\Api\Command\:
+        resource: '%kernel.project_dir%/src/Command/'
 
     Jazzfreunde\Api\Event\:
         resource: '%kernel.project_dir%/src/Event/'
@@ -42,3 +44,16 @@ services:
 
     Jazzfreunde\Api\Validation\:
         resource: '%kernel.project_dir%/src/Validation/'
+
+    Jazzfreunde\Api\Service\Security\OAuth\AccessTokenHandler:
+        arguments:
+            $temporaryUsers: '@jazzfreunde.security.temporary_user_provider'
+
+    jazzfreunde.oauth_callback_http_client:
+        class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
+
+when@test:
+    services:
+        Jazzfreunde\UnitTest\OAuthSessionController:
+            autowire: true
+            tags: ['controller.service_arguments']

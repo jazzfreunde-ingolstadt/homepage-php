@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use Override;
 
 /**
- * URI Typ.
+ * URI with a leading slashs.
  */
 final class Uri implements PrimitiveTypeInterface
 {

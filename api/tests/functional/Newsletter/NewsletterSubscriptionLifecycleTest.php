@@ -159,9 +159,9 @@ final class NewsletterSubscriptionLifecycleTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'Anmeldung bestätigt!');
         self::assertSame(ConfirmationStateEnum::Confirmed, $this->findSubscription()->confirmation->state);
-        self::assertEmailCount(1);
+        self::assertEmailCount(2);
 
-        $newSubscriberNotice = self::getMailerMessage(0);
+        $newSubscriberNotice = self::getMailerMessage(1);
         self::assertNotNull($newSubscriberNotice);
         self::assertEmailSubjectContains($newSubscriberNotice, 'Neuer Newsletter Abonnent!');
         self::assertEmailAddressContains($newSubscriberNotice, 'to', 'jazzletter@example.com');
@@ -175,9 +175,9 @@ final class NewsletterSubscriptionLifecycleTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'Newsletter gekündigt!');
         self::assertSame(ConfirmationStateEnum::Cancelled, $this->findSubscription()->confirmation->state);
-        self::assertEmailCount(1);
+        self::assertEmailCount(3);
 
-        $cancellationNotice = self::getMailerMessage(0);
+        $cancellationNotice = self::getMailerMessage(2);
         self::assertNotNull($cancellationNotice);
         self::assertEmailSubjectContains($cancellationNotice, 'Newsletter-Abmeldung');
         self::assertEmailAddressContains($cancellationNotice, 'to', 'jazzletter@example.com');

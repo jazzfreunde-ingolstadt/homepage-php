@@ -1,3 +1,7 @@
 _security_logout:
     resource: security.route_loader.logout
     type: service
+
+_security:
+    resource: security.route_loader
+    type: service

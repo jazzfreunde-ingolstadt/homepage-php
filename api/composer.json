@@ -17,6 +17,8 @@
         "doctrine/orm": "^3.7",
         "dragonmantank/cron-expression": "^3.6",
         "endroid/qr-code-bundle": "^6.0",
+        "lcobucci/jwt": "^5.7",
+        "league/oauth2-server-bundle": "^2.1",
         "michelf/php-markdown": "^2.0",
         "monolog/monolog": "^3.2",
         "nelmio/security-bundle": "^3.4",
@@ -35,6 +37,7 @@
         "symfony/flex": "^2.4",
         "symfony/form": "*",
         "symfony/framework-bundle": "*",
+        "symfony/http-client": "*",
         "symfony/http-foundation": "*",
         "symfony/ldap": "*",
         "symfony/mailer": "*",
@@ -82,7 +85,18 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "api:generate": "bin/console api:openapi:export --yaml --output=../shared/api/specs/jazzfreunde-api.openapi.yaml"
+        "api:generate": "bin/console api:openapi:export --yaml --output=../shared/api/specs/jazzfreunde-api.openapi.yaml",
+        "api:migrate-database": "bin/console doctrine:migrations:migrate --no-interaction",
+        "api:dump-sitemaps": "bin/console presta:sitemaps:dump --env=prod --no-debug",
+        "php:check": "bin/php-cs-fixer check",
+        "php:analyze": "bin/phpstan analyse --error-format=raw",
+        "twig:lint": "bin/console lint:twig --excludes=zurb_2",
+        "cache:clear": "bin/console cache:clear --env=dev",
+        "cache:warmup": "bin/console cache:warmup --env=dev",
+        "phpunit:test": "bin/phpunit --testsuite=unit,integration,functional --testdox --display-notices --display-phpunit-notices --display-deprecations --display-phpunit-deprecations --display-warnings",
+        "phpunit:profile": "bin/phpunit --testsuite=unit,integration,functional --log-junit=var/log/junit.xml",
+        "encore:build": "npm run app:build:dev && npm run mail:build:dev"
+
     },
     "conflict": {
         "symfony/symfony": "*"
@@ -90,7 +104,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "^8.1",
+            "require": "^8.2",
             "docker": false
         },
         "src-dir": "src/",

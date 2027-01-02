@@ -1,0 +1,8 @@
+oauth2_token:
+    path: /oauth/token
+    methods: [POST]
+    controller: league.oauth2_server.controller.token::indexAction
+
+oauth2_metadata:
+    resource: '@LeagueOAuth2ServerBundle/config/routes_metadata.php'
+    type: php

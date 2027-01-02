@@ -21,10 +21,13 @@ deploy:
       - tailwind.config.js
       - webpack.config.js
     post-deployment-remote-commands:
-      - find $(pwd) -type f -not -path "$(pwd)/logs/*" -exec chmod 664 {} \;
-      - find $(pwd) -type d -not -name "logs" -exec chmod 775 {} \;
+      - find "$(pwd)" -path "$(pwd)/config/jwt" -prune -o -type f -not -path "$(pwd)/logs/*" -exec chmod 664 {} \;
+      - find "$(pwd)" -path "$(pwd)/config/jwt" -prune -o -type d -not -name "logs" -exec chmod 775 {} \;
+      - chmod 700 config/jwt && chmod 600 config/jwt/private.pem config/jwt/public.pem
       - mkdir -p var && chmod -R o+w var
       - php8.4-cli bin/console cache:clear
+      - php8.4-cli bin/console doctrine:migrations:migrate --allow-no-migration --no-interaction
+      - php8.4-cli bin/console app:oauth:provision-client --no-interaction
   recurring:
     excludes:
       - var/
@@ -50,12 +53,14 @@ deploy:
       - echo "deploy-now" > ./public/maintenance.htm
       - php8.4-cli bin/console messenger:stop-workers || true
     post-deployment-remote-commands:
-      - find $(pwd) -type f -not -path "$(pwd)/logs/*" -exec chmod 664 {} \;
-      - find $(pwd) -type d -not -name "logs" -exec chmod 775 {} \;
+      - find "$(pwd)" -path "$(pwd)/config/jwt" -prune -o -type f -not -path "$(pwd)/logs/*" -exec chmod 664 {} \;
+      - find "$(pwd)" -path "$(pwd)/config/jwt" -prune -o -type d -not -name "logs" -exec chmod 775 {} \;
+      - chmod 700 config/jwt && chmod 600 config/jwt/private.pem config/jwt/public.pem
       - chmod -R o+w var
       - rm -rf ./var/cache/*
       - php8.4-cli bin/console cache:clear --verbose
       - php8.4-cli bin/console doctrine:migrations:migrate --allow-no-migration --no-interaction
+      - php8.4-cli bin/console app:oauth:provision-client --no-interaction
       - rm -f ./public/maintenance.htm
 runtime:
   cron-jobs:

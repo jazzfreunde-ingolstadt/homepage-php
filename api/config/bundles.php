@@ -4,6 +4,7 @@ use ApiPlatform\Symfony\Bundle\ApiPlatformBundle;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Endroid\QrCodeBundle\EndroidQrCodeBundle;
+use League\Bundle\OAuth2ServerBundle\LeagueOAuth2ServerBundle;
 use Nelmio\SecurityBundle\NelmioSecurityBundle;
 use Presta\SitemapBundle\PrestaSitemapBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
@@ -34,4 +35,5 @@ return [
     PrestaSitemapBundle::class => ['all' => true],
     EndroidQrCodeBundle::class => ['all' => true],
     WebProfilerBundle::class => ['dev' => true, 'test' => true],
+    LeagueOAuth2ServerBundle::class => ['all' => true],
 ];

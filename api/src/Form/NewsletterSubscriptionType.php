@@ -15,6 +15,8 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
+use function is_string;
+
 /**
  * Formular für Newsletter Abonnement.
  *
@@ -29,7 +31,7 @@ final class NewsletterSubscriptionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $action = $options['action'] ?? '';
-        if (!\is_string($action)) {
+        if (!is_string($action)) {
             throw new InvalidArgumentException('The form action must be a string.');
         }
 

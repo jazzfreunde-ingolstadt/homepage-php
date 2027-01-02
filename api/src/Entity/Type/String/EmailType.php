@@ -10,6 +10,8 @@ use Doctrine\DBAL\Types\StringType;
 use Jazzfreunde\Api\Type\Primitive\Email;
 use Override;
 
+use function is_string;
+
 /**
  * email type.
  */
@@ -34,7 +36,7 @@ final class EmailType extends StringType
     #[Override]
     public function convertToPHPValue(mixed $value, AbstractPlatform $platform): mixed
     {
-        if (!\is_string($value)) {
+        if (!is_string($value)) {
             throw new ConversionException(sprintf("Value for conversion to type '%s' must be a string.", Email::class));
         }
 
@@ -48,7 +50,7 @@ final class EmailType extends StringType
     #[Override]
     public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): mixed
     {
-        if (\is_string($value)) {
+        if (is_string($value)) {
             return $value;
         }
 

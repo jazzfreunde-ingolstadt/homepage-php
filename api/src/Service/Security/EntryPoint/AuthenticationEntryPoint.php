@@ -56,8 +56,12 @@ final class AuthenticationEntryPoint implements AuthenticationEntryPointInterfac
             default => throw new LogicException("Unknown firewall name: '{$firewallName}'"),
         };
 
-        $redirectUri = RequestHelper::getRedirectUri($request);
-        SessionHelper::setRedirectUri($request->getSession(), $redirectUri);
+        $route = $request->attributes->get('_route');
+        if ('oauth2_authorize_guest' === $route) {
+            SessionHelper::setRedirectUri($request->getSession(), $request->getUri());
+        } elseif ('oauth2_authorize_registered' !== $route) {
+            SessionHelper::setRedirectUri($request->getSession(), RequestHelper::getRedirectUri($request));
+        }
 
         $url = $this->urlGenerator->generate($entryPointRouteName);
 
